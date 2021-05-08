@@ -7,7 +7,7 @@
 * Data = keywords entered by user
 * Requirement = list audio file table information for each audio file that contains (or pattern matches) the keywords entered as display the audio file title, date published, and some lines of file description.
 * Select from the keywords table, the audio file IDs of files that have the keyword (do this for each keyword entered sans words like ‘the’ or ‘a’ and order by best match). Take the union of the results of each keyword search (from the temporary view created) to get all relevant audio file IDs (or select via pattern matching where the keywords are OR’d together), then join the union with the audio files table to get the information of all audio files with those keywords. We may also do something along the lines of finding files that contain more of the keywords than others (like a file that has ‘blue whale’ and a file that has ‘blue’ so for the search ‘big blue whale’, the first file will appear first) by finding the intersection of the results of the keyword searches.
-*Example = select audio_ID where keywords = ‘blue’ OR ‘whale’ OR ‘big’ from keywords 
+* Example = select audio_ID where keywords = ‘blue’ OR ‘whale’ OR ‘big’ from keywords 
 
 **Interviewer Search:**
 * Data = interviewer name from user search
@@ -65,136 +65,69 @@
     * Delete report #123 from report table
    
 
-**Sample Queries to Fulfill Transaction Requirements ** 
+**Sample Queries Formatted to Fulfill Transaction Requirements**
 
 **SELECT**
-SELECT audio_file_id 
-FROM KEYWORDS
-WHERE search = keyword;
-SELECT title, date_published, audio_file_id, description 
-FROM AUDIO_FILE
-WHERE audio_file_id IN files;
-SELECT interviewer_id 
-FROM INTERVIEWER
-WHERE search_name = name;
-SELECT audio_file_id
-FROM INTERVIEW_BY
-WHERE interviewer_id IN interviewers;
-SELECT title, date_published, audio_file_id, description 
-FROM AUDIO_FILE
-WHERE audio_file_id IN files;
-SELECT interviewee_id
-FROM INTERVIEWEE
-WHERE search_name = name;
-SELECT audio_file_id
-FROM INTERVIEW_OF
-WHERE interviewee_id IN interviewees;
-SELECT title, date_published, audio_file_id, description 
-FROM AUDIO_FILE
-WHERE audio_file_id IN files;
-SELECT interviewee_id
-FROM INTERVIEWEE_RACE
-WHERE searched_race = race;
-SELECT audio_file_id 
-FROM INTERVIEW_OF
-WHERE interviewee_id IN interviewees;
-SELECT title, date_published, audio_file_id, description 
-FROM AUDIO_FILE
-WHERE audio_file_id IN files;
-SELECT interviewee_id
-FROM INTERVIEWEE
-WHERE searched_city = city AND searched_state = state;
-SELECT audio_file_id
-FROM INTERVIEW_OF
-WHERE interviewee_id IN interviewees;
-SELECT title, date_published, audio_file_id, description 
-FROM AUDIO_FILE
-WHERE audio_file_id IN files;
-SELECT report_num
-FROM REPORT
-WHERE searched_type = type;
-SELECT report_num, user_email, user_username, description, decision
-FROM (reports NATURAL JOIN METADATA_EDIT_REQUEST);
-SELECT user_email, user_username
-FROM (USER NATURAL JOIN BLOCK);
-SELECT user_email, user_username, a_email, a_username
-WHERE user_email IN blocked_users;
-SELECT title, date_published, audio_file_id, description
-FROM AUDIO_FILE;
+* SELECT audio_file_id FROM KEYWORDS WHERE search = keyword;
+* SELECT title, date_published, audio_file_id, description FROM AUDIO_FILE WHERE audio_file_id IN RETURNED_FILES;
+
+* SELECT interviewer_id FROM INTERVIEWER WHERE search_name = name;
+* SELECT audio_file_id FROM INTERVIEW_BY WHERE interviewer_id IN Interviewers_Results;
+* SELECT title, date_published, audio_file_id, description FROM AUDIO_FILE WHERE audio_file_id IN SELECTED_FILE;
+
+* SELECT interviewee_id FROM INTERVIEWEE WHERE search_name = name;
+* SELECT audio_file_id FROM INTERVIEW_OF WHERE interviewee_id IN interviewee_results;
+* SELECT title, date_published, audio_file_id, description FROM AUDIO_FILE WHERE audio_file_id IN files;
+
+* SELECT interviewee_id FROM INTERVIEWEE_RACE WHERE searched_race = race;
+* SELECT audio_file_id FROM INTERVIEW_OF WHERE interviewee_id IN interviewees;
+* SELECT title, date_published, audio_file_id, description FROM AUDIO_FILE WHERE audio_file_id IN files;
+
+* SELECT interviewee_id FROM INTERVIEWEE WHERE searched_city = city AND searched_state = state;
+* SELECT audio_file_id FROM INTERVIEW_OF WHERE interviewee_id IN interviewees;
+* SELECT title, date_published, audio_file_id, description FROM AUDIO_FILE WHERE audio_file_id IN files;
+
+* SELECT report_num FROM REPORT WHERE searched_type = type;
+
+* SELECT report_num, user_email, user_username, description, decision FROM (reports NATURAL JOIN METADATA_EDIT_REQUEST);
+
+* SELECT user_email, user_username FROM (USER NATURAL JOIN BLOCK);
+* SELECT user_email, user_username, a_email, a_username WHERE user_email IN blocked_users;
+* SELECT title, date_published, audio_file_id, description FROM AUDIO_FILE;
 
 **INSERT**
-INSERT INTO AUDIO_FILE
-VALUES (date_published, publisher, a_language, date_interviewed, title, description, file);
-INSERT INTO INTERVIEWER
-VALUES (gender, age, name);
-INSERT INTO INTERVIEWEE
-VALUES (gender, age, name, city, state);
-INSERT INTO REPORT
-VALUES (type, user_email, a_email, decision);
-INSERT INTO USER
-VALUES (user_email, user_username, user_password, FALSE);
-INSERT INTO TRANSCRIPT
-VALUES (audio_file_id, transcriber, t_language, file);
-INSERT INTO KEYWORDS
-VALUES (audio_file_id, keyword);
-INSERT INTO INTERVIEWER_RACES
-VALUES (interviewer_id, race);
-INSERT INTO INTERVIEWEE_RACES
-VALUES (interviewee_id, race);
-INSERT INTO TRANSCRIPT_ERROR
-VALUES (report_num, error_description);
-INSERT INTO METADATA_EDIT_REQUEST
-VALUES (report_num, metadata_edit_description, metadata_name);
+* INSERT INTO AUDIO_FILE VALUES (date_published, publisher, a_language, date_interviewed, title, description, file);
+* INSERT INTO INTERVIEWER VALUES (gender, age, name);
+* INSERT INTO INTERVIEWEE VALUES (gender, age, name, city, state);
+* INSERT INTO REPORT VALUES (type, user_email, a_email, decision);
+* INSERT INTO USER VALUES (user_email, user_username, user_password, FALSE);
+* INSERT INTO TRANSCRIPT VALUES (audio_file_id, transcriber, t_language, file);
+* INSERT INTO KEYWORDS VALUES (audio_file_id, keyword);
+* INSERT INTO INTERVIEWER_RACES VALUES (interviewer_id, race);
+* INSERT INTO INTERVIEWEE_RACES VALUES (interviewee_id, race);
+* INSERT INTO TRANSCRIPT_ERROR VALUES (report_num, error_description);
+* INSERT INTO METADATA_EDIT_REQUEST VALUES (report_num, metadata_edit_description, metadata_name);
 
 **DELETE**
-DELETE FROM AUDIO_FILE
-WHERE audio_file_id = id_to_del;
-DELETE FROM INTERVIEWER
-WHERE interviewer_id = int_id_to_del;
-DELETE FROM INTERVIEWEE
-WHERE interviewee_id = int_id_to_del;
-DELETE FROM REPORT
-WHERE report_num = rnum_to_del;
-DELETE FROM USER
-WHERE user_email = u_email_to_del;
-DELETE FROM TRANSCRIPT
-WHERE audio_file_id = id_to_del;
-DELETE FROM KEYWORDS
-WHERE audio_file_id = id_to_del;
-DELETE FROM INTERVIEWER_RACES
-WHERE interviewer_id = int_id_to_del;
-DELETE FROM INTERVIEWEE_RACES
-WHERE interviewee_id = int_id_to_del;
-DELETE FROM TRANSCRIPT_ERROR
-WHERE report_num = rnum_to_del;
-DELETE FROM METADATA_EDIT_REQUEST
-WHERE report_num = rnum_to_del;
+* DELETE FROM AUDIO_FILE WHERE audio_file_id = id_to_del;
+* DELETE FROM INTERVIEWER WHERE interviewer_id = int_id_to_del;
+* DELETE FROM INTERVIEWEE WHERE interviewee_id = int_id_to_del;
+* DELETE FROM REPORT WHERE report_num = rnum_to_del;
+* DELETE FROM USER WHERE user_email = u_email_to_del;
+* DELETE FROM TRANSCRIPT WHERE audio_file_id = id_to_del;
+* DELETE FROM KEYWORDS WHERE audio_file_id = id_to_del;
+* DELETE FROM INTERVIEWER_RACES WHERE interviewer_id = int_id_to_del;
+* DELETE FROM INTERVIEWEE_RACES WHERE interviewee_id = int_id_to_del;
+* DELETE FROM TRANSCRIPT_ERROR WHERE report_num = rnum_to_del;
+* DELETE FROM METADATA_EDIT_REQUEST WHERE report_num = rnum_to_del;
 
 **UPDATE**
-UPDATE AUDIO_FILE
-SET (title = new_title, description = new_descrip)
-WHERE audio_file_id = desired_id;
-UPDATE INTERVIEWER
-SET (name = new_name, gender = new_gender)
-WHERE interviewer_id = desired_id;
-UPDATE INTERVIEWEE
-SET (name = new_name, gender = new_gender)
-WHERE interviewee_id = desired_id;
-UPDATE USER
-SET (user_username = new_username, user_password = new_password, is_blocked = new_blocked_status)
-WHERE user_email = desired_email;
-UPDATE ADMINISTRATOR
-SET (a_username = new_username, a_password = new_password)
-WHERE a_email = desired_email;
-UPDATE TRANSCRIPT
-SET (transcriber = new_transcriber, t_language = new_language)
-WHERE audio_file_id = desired_id;
-UPDATE KEYWORDS
-SET (keyword = new_keyword)
-WHERE audio_file_id = desired_id;
-UPDATE INTERVIEWER_RACES
-SET (race = new_race)
-WHERE interviewer_id = desired_id;
-UPDATE INTERVIEWEE_RACES
-SET (race = new_race)
-WHERE interviewee_id = desired_id;
+* UPDATE AUDIO_FILE SET (title = new_title, description = new_descrip)WHERE audio_file_id = desired_id;
+* UPDATE INTERVIEWER SET (name = new_name, gender = new_gender)WHERE interviewer_id = desired_id;
+* UPDATE INTERVIEWEE SET (name = new_name, gender = new_gender) WHERE interviewee_id = desired_id;
+* UPDATE USER SET (user_username = new_username, user_password = new_password, is_blocked = new_blocked_status)WHERE user_email = desired_email;
+* UPDATE ADMINISTRATOR SET (a_username = new_username, a_password = new_password) WHERE a_email = desired_email;
+* UPDATE TRANSCRIPT SET (transcriber = new_transcriber, t_language = new_language) WHERE audio_file_id = desired_id;
+* UPDATE KEYWORDS SET (keyword = new_keyword) WHERE audio_file_id = desired_id;
+* UPDATE INTERVIEWER_RACES SET (race = new_race) WHERE interviewer_id = desired_id;
+* UPDATE INTERVIEWEE_RACES SET (race = new_race) WHERE interviewee_id = desired_id;
